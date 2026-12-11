@@ -1,0 +1,135 @@
+modules:
+  jira:globalPage:
+    - key: final-final-page
+      resource: ui
+      resolver:
+        function: resolver
+      title: Final Final
+      layout: blank
+  jira:issueContext:
+    - key: final-final-issue
+      resource: ui
+      resolver:
+        function: resolver
+      title: Final Final
+      label: Final Final
+      icon: resource:ui;icon.svg
+  trigger:
+    - key: page-updated
+      function: page-updated-fn
+      events:
+        - avi:confluence:updated:page
+  action:
+    - key: get-verdict
+      name: Get verdict
+      function: get-verdict-fn
+      actionVerb: GET
+      description: Tells whether a project brief is FINAL or NOT_FINAL, with its facts and every Jira task that still has to be reviewed because a fact changed.
+      inputs:
+        brief:
+          title: Brief name
+          type: string
+          required: false
+          description: Name of the brief, or part of it. Leave empty for all briefs.
+    - key: get-impact
+      name: Get impact of a change
+      function: get-impact-fn
+      actionVerb: GET
+      description: Before someone changes a fact such as a price or a date, lists the Jira tasks that would have to be reviewed.
+      inputs:
+        fact:
+          title: Fact
+          type: string
+          required: true
+          description: Name of the fact, for example "price".
+        brief:
+          title: Brief name
+          type: string
+          required: false
+          description: Name of the brief, or part of it. Leave empty for all briefs.
+    - key: check-text
+      name: Check a text
+      function: check-text-fn
+      actionVerb: GET
+      description: Use before publishing or sending a text such as an ad, an email, a page or release notes. Tells whether it still uses an old price, date or name that has changed since, and gives the current values to use.
+      inputs:
+        text:
+          title: Text
+          type: string
+          required: true
+          description: The full text to check.
+        brief:
+          title: Brief name
+          type: string
+          required: false
+          description: Name of the brief, or part of it. Leave empty for all briefs.
+  rovo:agent:
+    - key: final-final-agent
+      name: Final Final
+      description: Knows what became wrong when the plan changed, and whether you can ship.
+      prompt: |
+        You help a team answer one question: is it really final?
+        A brief is a list of facts (a price, a date, a name). Jira tasks rely on those facts.
+        When a fact changes, the tasks relying on it must be reviewed by a person.
+        - To say whether something can ship, use get-verdict.
+        - To say what a change would affect before it is made, use get-impact.
+        - To check a draft someone pastes, use check-text. Report each old value and the value to use instead. Say that it finds old values, not every possible mistake.
+        For a question about shipping, start with the verdict in capitals: FINAL FINAL or NOT FINAL. Then list the tasks to review, one per line, with the issue key, the person and the old and new value. If a task is already done in Jira but must be reviewed, point it out first.
+        If there are several briefs, group the tasks under each brief name. The verdict EMPTY means no task is linked yet. If a task has no assignee, write "unassigned". Never guess: only report what the actions return. You cannot sign off a task; a person does that in Jira.
+      conversationStarters:
+        - Can we ship?
+        - What would break if the price changes?
+        - Is this text up to date? "New sneakers, only $49."
+      actions:
+        - get-verdict
+        - get-impact
+        - check-text
+  rovo:mcp:
+    - key: final-final-mcp
+      name: Final Final
+      tools:
+        - get-verdict
+        - get-impact
+        - check-text
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: page-updated-fn
+      handler: index.onPageUpdated
+    - key: get-verdict-fn
+      handler: index.getVerdict
+    - key: check-text-fn
+      handler: index.checkText
+    - key: get-impact-fn
+      handler: index.getImpact
+resources:
+  - key: ui
+    path: static
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+app:
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/268d8bc6-f5b4-4b73-95a5-20f383ef689b
+  rovo:
+    tag: final
+    description: Shows which Jira tasks became wrong when a fact changed
+    keywords:
+      - brief
+      - change-impact
+      - approval

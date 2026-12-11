@@ -1,0 +1,11 @@
+node_modules/
+.idea/
+/.forge/
+static/
+preview/out/
+AGENTS.md
+preview/shoot.sh
+ui/fonts/Anton-Regular.ttf
+ui/fonts/DMSans.ttf
+ui/fonts/SpaceMono-Bold.ttf
+ui/grain.svg
