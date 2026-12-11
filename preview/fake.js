@@ -100,6 +100,12 @@ export function createFake({ confluenceOn = true, canEdit = true } = {}) {
 
   const confluence = async (method, path, body) => {
     if (!state.confluenceOn) fail(403);
+    if (path.startsWith('/wiki/api/v2/pages?')) {
+      const body = (p) => ({ atlas_doc_format: { value: JSON.stringify(toAdf(p.value)) } });
+      return {
+        results: [...state.pages].map(([id, p]) => ({ id, title: p.title, body: body(p) })),
+      };
+    }
     if (path.includes('/spaces')) return { results: [{ id: '5' }] };
     if (method === 'POST') {
       const id = String(900 + state.pages.size);

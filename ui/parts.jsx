@@ -146,7 +146,7 @@ export function Chips({ facts, picked, onChange }) {
   );
 }
 
-export function FactRows({ rows, setRows }) {
+export function FactRows({ rows, setRows, examples = [] }) {
   const edit = (i, part) => setRows(rows.map((r, n) => (n === i ? { ...r, ...part } : r)));
   return (
     <>
@@ -155,14 +155,14 @@ export function FactRows({ rows, setRows }) {
           <input
             type="text"
             aria-label="Fact"
-            placeholder="Price"
+            placeholder={examples[i]?.[0] ?? 'Fact'}
             value={r.name}
             onChange={(e) => edit(i, { name: e.target.value })}
           />
           <input
             type="text"
             aria-label="Value"
-            placeholder="$49"
+            placeholder={examples[i]?.[1] ?? 'Value'}
             value={r.value}
             onChange={(e) => edit(i, { value: e.target.value })}
           />

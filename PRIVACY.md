@@ -16,11 +16,11 @@ The app looks up people's names when someone reads the history. It does not stor
 
 ## What the app reads
 
-The titles, descriptions, statuses and assignees of Jira tasks, and the Confluence pages you link to a brief. It does not keep copies of descriptions.
+The titles, descriptions, statuses and assignees of Jira tasks, and the Confluence pages you link to a brief. When you press "Use a Confluence page", it also reads your recently edited pages to find the ones with a table. It does not keep copies of descriptions.
 
 ## What the app writes
 
-Comments on linked Jira tasks when a fact changes. You can turn them off in the Brief tab. If you press "Show me", it also adds sample tasks and a sample Confluence page.
+Comments on linked Jira tasks when a fact changes. You can turn them off in the Facts tab. If you press "Try the demo", it also adds sample tasks and a sample Confluence page.
 
 ## What the app shares
 
@@ -28,7 +28,7 @@ The app sends your data to no outside server, and has no ads or tracking. If an 
 
 ## Deleting your data
 
-Deleting a dossier in the app removes everything stored for it. After you uninstall the app, Atlassian deletes its storage according to its own policy.
+Deleting a brief in the app removes everything stored for it. After you uninstall the app, Atlassian deletes its storage according to its own policy.
 
 ## Contact
 

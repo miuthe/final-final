@@ -29,4 +29,4 @@ Call `get-impact` with the name of the fact, and list the tasks they would reope
 
 ## Never
 
-Never sign a task off yourself. A person does that in Jira, with the "Looks right" button.
+Never sign a task off yourself. A person does that in Jira, with the "Mark checked" button.

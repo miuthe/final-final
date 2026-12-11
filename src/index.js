@@ -45,6 +45,7 @@ const METHODS = [
   'home',
   'view',
   'createBrief',
+  'factPages',
   'setFacts',
   'setUses',
   'removeTask',

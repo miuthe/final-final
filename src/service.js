@@ -310,6 +310,28 @@ export function createService({
     return brief.id;
   }
 
+  /** Recently edited Confluence pages that hold a fact table, so nobody has to paste a link. */
+  async function factPages() {
+    let pages;
+    try {
+      const path =
+        '/wiki/api/v2/pages?sort=-modified-date&status=current&limit=25&body-format=atlas_doc_format';
+      pages = (await confluence('GET', path)).results ?? [];
+    } catch (e) {
+      console.warn('No page list:', e.message);
+      return [];
+    }
+    const found = [];
+    for (const page of pages) {
+      const facts = factsFromAdf(JSON.parse(page.body?.atlas_doc_format?.value || '{}'));
+      if (!facts.length || (await store.get(pageKey(page.id)))) continue;
+      const url = `/wiki/pages/viewpage.action?pageId=${page.id}`;
+      found.push({ url, title: page.title, facts: facts.slice(0, 4).map((f) => f.name) });
+      if (found.length === 5) break;
+    }
+    return found;
+  }
+
   async function setFacts({ id, facts }) {
     const brief = await openBrief(id);
     await mustEdit(brief);
@@ -689,7 +711,7 @@ export function createService({
             body: doc(
               ...who,
               text(
-                `${brief.name} changed. ${changes} ${done}Check it, then press “Looks right” in the Final Final panel.`,
+                `${brief.name} changed. ${changes} ${done}Check it, then press “Mark checked” in the Final Final panel.`,
               ),
             ),
           }).catch((e) => console.warn('No comment:', e.message));
@@ -789,6 +811,7 @@ export function createService({
     home,
     view: ({ id }) => view(id),
     createBrief,
+    factPages,
     setFacts,
     setUses,
     removeTask,

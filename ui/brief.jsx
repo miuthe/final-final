@@ -1,4 +1,4 @@
-// One dossier: the verdict first, everything else behind a tab.
+// One brief: what to check first, everything else behind a tab.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router } from '@forge/bridge';
 import {
@@ -34,7 +34,12 @@ function Row({ task, checked, onCheck, onUndo }) {
         )}
         <span className="who">
           {task.done && <b className={late ? 'isdone late' : 'isdone'}>Done in Jira</b>}
-          {task.assignee ?? (task.key ? 'Nobody assigned' : '')}
+          {task.key && (
+            <button className="open" onClick={() => router.open(`/browse/${task.key}`)}>
+              Open {task.key} ↗
+            </button>
+          )}
+          {task.assignee}
         </span>
         <Proof task={task} />
       </span>
@@ -47,7 +52,7 @@ function Row({ task, checked, onCheck, onUndo }) {
       )}
       {late && task.key && (
         <button className="btn" onClick={() => onCheck(task)}>
-          Looks right
+          Mark checked
         </button>
       )}
       {!late && checked && (
@@ -77,6 +82,7 @@ function CheckTab({
 }) {
   const late = tasks.filter((t) => t.stale.length);
   const tooSoon = late.filter((t) => t.done).length;
+  const changed = [...new Set(late.flatMap((t) => t.stale.map((s) => s.name)))];
   // Tasks just checked keep their place, so nothing jumps under the mouse.
   const first = tasks.filter((t) => t.stale.length || checked[t.issueId]);
   const rest = tasks.filter((t) => !first.includes(t));
@@ -84,37 +90,39 @@ function CheckTab({
     <>
       <div aria-live="polite">
         {verdict === 'NOT_FINAL' && (
-          <h1>
-            <Sel>Not final.</Sel>
-            <br />
-            {late.length} to <Sel orange>check</Sel>
-          </h1>
-        )}
-        {tooSoon > 0 && (
-          <p className="lead">
-            Jira says {tooSoon === 1 ? 'one of them is' : `${tooSoon} of them are`} done. The brief
-            says otherwise.
-          </p>
+          <>
+            <h1 className="tight">
+              <Sel>Not final.</Sel> {late.length} to <Sel orange>check</Sel>
+            </h1>
+            <p className="lead">
+              <b>{changed.join(' and ')} changed.</b> Fix{' '}
+              {late.length === 1 ? 'this task, then mark it' : 'these tasks, then mark them'}{' '}
+              checked.
+              {tooSoon > 0 &&
+                ` Careful: Jira says ${tooSoon === 1 ? 'one is' : `${tooSoon} are`} already done.`}
+            </p>
+          </>
         )}
         {verdict === 'FINAL' && (
-          <h1>
-            It’s final.
-            <br />
-            <Sel>Final final.</Sel>
-          </h1>
+          <>
+            <h1 className="tight">
+              It’s final. <Sel>Final final.</Sel>
+            </h1>
+            <p className="lead">
+              Every task matches the facts. If a fact changes, you’ll see it here.
+            </p>
+          </>
         )}
         {verdict === 'EMPTY' && (
-          <h1>
-            Who relies
-            <br />
-            on <Sel>this?</Sel>
+          <h1 className="tight">
+            Which tasks use <Sel>this?</Sel>
           </h1>
         )}
       </div>
       {verdict === 'EMPTY' && (
         <div className="center">
           <p className="lead">
-            Link the Jira tasks that use these facts. If a fact changes, they show up here.
+            Link your Jira tasks to the facts they use. When a fact changes, they show up here.
           </p>
           <button className="btn big" onClick={goTasks}>
             Find them for me
@@ -123,13 +131,6 @@ function CheckTab({
       )}
       {brief.demo && (
         <Tour {...{ brief, tasks, verdict, log, busy, changePrice, leave }} openBrief={goBrief} />
-      )}
-      {!brief.demo && verdict === 'FINAL' && (
-        <p className="cue">
-          <span className="tape">
-            <b>Everything matches the brief.</b> Ship it.
-          </span>
-        </p>
       )}
       {[...first, ...rest].map((t) => (
         <Row
@@ -166,7 +167,8 @@ function BriefTab({ brief, tasks, run, busy, setData }) {
   if (brief.pageId) {
     return (
       <>
-        <h2>The brief</h2>
+        <h2>The facts</h2>
+        <p className="lead">Change one, and the tasks that use it need a check.</p>
         {brief.facts.map((f) => {
           const used = tasks.filter((t) => t.uses[f.id]).length;
           return (
@@ -194,7 +196,8 @@ function BriefTab({ brief, tasks, run, busy, setData }) {
     run(async () => setData(await call('setFacts', { id: brief.id, facts: rows })));
   return (
     <>
-      <h2>The brief</h2>
+      <h2>The facts</h2>
+      <p className="lead">Change one, and the tasks that use it need a check.</p>
       <FactRows rows={rows} setRows={setRows} />
       <p className="foot">
         <button className="btn" disabled={busy || JSON.stringify(rows) === version} onClick={save}>
@@ -247,11 +250,12 @@ function TasksTab({ brief, tasks, run, busy, setData, scanFirst, goVerdict }) {
       setChosen(null);
     });
 
+  if (scanFirst && busy && !scanned) return <p className="loading">Looking for your tasks…</p>;
   if (chosen) {
     return (
       <>
         <h2>{chosen.summary}</h2>
-        <p className="lead">Tap the facts this task uses.</p>
+        <p className="lead">Which facts does this task use?</p>
         <Chips
           facts={brief.facts}
           picked={chosen.picked}
@@ -425,7 +429,7 @@ function DeleteLink({ id, run, busy, back }) {
     <div className="row foot">
       {asking ? (
         <>
-          <span>Delete this dossier? Your Jira tasks stay.</span>
+          <span>Delete this brief? Your Jira tasks stay.</span>
           <button className="link danger" disabled={busy} onClick={remove}>
             Yes, delete
           </button>
@@ -435,7 +439,7 @@ function DeleteLink({ id, run, busy, back }) {
         </>
       ) : (
         <button className="link soft" onClick={() => setAsking(true)}>
-          Delete this dossier
+          Delete this brief
         </button>
       )}
     </div>
@@ -462,18 +466,18 @@ function HistoryTab({ log, ...rest }) {
 }
 
 const TABS = [
-  ['check', 'Verdict'],
-  ['brief', 'Brief'],
+  ['check', 'To check'],
+  ['brief', 'Facts'],
   ['tasks', 'Tasks'],
   ['history', 'History'],
 ];
 
-export function Brief({ id, initial, back, startOwn }) {
+export function Brief({ id, initial, fresh, back, startOwn }) {
   const [data, setData] = useState(initial ?? null);
-  const [tab, setTab] = useState('check');
+  const [tab, setTab] = useState(fresh ? 'tasks' : 'check');
   const [checked, setChecked] = useState({}); // issueId -> the changes that were signed off here
   const [party, setParty] = useState(false);
-  const [scanFirst, setScanFirst] = useState(false);
+  const [scanFirst, setScanFirst] = useState(Boolean(fresh)); // a new brief starts by looking for its tasks
   const { busy, error, run, fail, clear } = useRun();
   const load = useCallback(() => run(async () => setData(await call('view', { id }))), [id, run]);
   useEffect(() => {
@@ -516,7 +520,7 @@ export function Brief({ id, initial, back, startOwn }) {
         {error ? (
           <>
             <button className="oval" onClick={back}>
-              ← All dossiers
+              ← All briefs
             </button>
             <DeleteLink id={id} run={run} busy={busy} back={back} />
           </>
@@ -575,9 +579,10 @@ export function Brief({ id, initial, back, startOwn }) {
       setData(next);
     });
 
+  const late = tasks.filter((t) => t.stale.length).length;
   const shared = { brief, tasks, run, busy, setData };
   const tabs = (
-    <nav className="tabs" aria-label="Dossier">
+    <nav className="tabs" aria-label="Brief">
       {TABS.map(([key, name]) => (
         <button
           key={key}
@@ -590,7 +595,7 @@ export function Brief({ id, initial, back, startOwn }) {
           }}
         >
           {name}
-          {key === 'tasks' && tasks.length > 0 ? ` ${tasks.length}` : ''}
+          {key === 'check' && late > 0 && <b className="pip">{late}</b>}
         </button>
       ))}
     </nav>
@@ -598,9 +603,12 @@ export function Brief({ id, initial, back, startOwn }) {
   return (
     <Dossier mood={MOOD[verdict]} tabs={tabs} party={party}>
       <ErrorBar error={error} clear={clear} />
-      <button className="oval" onClick={back} title="All dossiers">
-        ← {brief.name}
-      </button>
+      <div className="row where">
+        <button className="oval" onClick={back}>
+          ← All briefs
+        </button>
+        <b>{brief.name}</b>
+      </div>
       {tab === 'check' && (
         <CheckTab
           {...shared}

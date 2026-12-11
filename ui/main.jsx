@@ -21,7 +21,7 @@ function ProjectSelect({ projects, value, onChange }) {
   if (projects.length < 2) return null;
   return (
     <label className="field">
-      Jira project
+      Where are the tasks?
       <select value={value} onChange={(e) => onChange(e.target.value)}>
         {projects.map((p) => (
           <option key={p.id} value={p.id}>
@@ -33,57 +33,87 @@ function ProjectSelect({ projects, value, onChange }) {
   );
 }
 
+const EXAMPLES = [
+  ['Price', '$49'],
+  ['Launch date', 'March 3'],
+  ['Slogan', 'Run further.'],
+];
+
 function NewBrief({ projects, projectId, setProjectId, done, cancel }) {
-  const [fromPage, setFromPage] = useState(true);
+  const [source, setSource] = useState('type'); // or 'page'
+  const [pages, setPages] = useState(null);
   const [pageUrl, setPageUrl] = useState('');
   const [name, setName] = useState('');
-  const [rows, setRows] = useState([{ name: '', value: '' }]);
+  const [rows, setRows] = useState(EXAMPLES.map(() => ({ name: '', value: '' })));
   const { busy, error, run, clear } = useRun();
+  const fromPage = source === 'page';
+
+  const usePage = () => {
+    setSource('page');
+    if (!pages) run(async () => setPages(await call('factPages')));
+  };
   const create = () =>
-    run(async () =>
-      done(
-        await call('createBrief', {
-          projectId,
-          ...(fromPage ? { pageUrl } : { name, facts: rows }),
-        }),
-      ),
-    );
+    run(async () => {
+      const facts = rows.filter((r) => r.name.trim());
+      done(await call('createBrief', { projectId, ...(fromPage ? { pageUrl } : { name, facts }) }));
+    });
   const ready = fromPage ? pageUrl.trim() : name.trim() && rows.some((r) => r.name.trim());
+
   return (
     <Dossier mood="purple">
       <ErrorBar error={error} clear={clear} />
       <button className="oval" onClick={cancel}>
         ← Back
       </button>
-      <h1 className="small">
-        Where are
-        <br />
-        the <Sel>facts?</Sel>
+      <h1 className="tight">
+        What must be <Sel>right?</Sel>
       </h1>
+      <p className="lead">
+        A price, a date, a name. Anything that hurts if one task gets it wrong.
+      </p>
       <div className="chips">
-        <button className="chip" aria-pressed={fromPage} onClick={() => setFromPage(true)}>
-          In a Confluence page
+        <button className="chip" aria-pressed={!fromPage} onClick={() => setSource('type')}>
+          Type it here
         </button>
-        <button className="chip" aria-pressed={!fromPage} onClick={() => setFromPage(false)}>
-          I’ll type them
+        <button className="chip" aria-pressed={fromPage} onClick={usePage}>
+          Use a Confluence page
         </button>
       </div>
       {fromPage ? (
-        <label className="field">
-          Paste the page link
-          <input
-            type="text"
-            autoFocus
-            placeholder="https://…/wiki/spaces/…/pages/…"
-            value={pageUrl}
-            onChange={(e) => setPageUrl(e.target.value)}
-          />
-          <span className="soft">It needs a table with two columns: the fact, then its value.</span>
-        </label>
+        <>
+          {!pages && busy && <p className="soft">Looking for pages with a table…</p>}
+          {pages?.length > 0 && <p className="field">Pages with a table</p>}
+          {pages?.map((p) => (
+            <label className="line pick" key={p.url}>
+              <input
+                type="radio"
+                name="page"
+                checked={pageUrl === p.url}
+                onChange={() => setPageUrl(p.url)}
+              />
+              <span className="grow">
+                <b>{p.title}</b>
+                <span className="who">{p.facts.join(', ')}</span>
+              </span>
+            </label>
+          ))}
+          <label className="field">
+            {pages?.length ? 'Or paste a page link' : 'Paste a page link'}
+            <input
+              type="text"
+              placeholder="https://…/wiki/spaces/…/pages/…"
+              value={pageUrl.startsWith('/wiki') ? '' : pageUrl}
+              onChange={(e) => setPageUrl(e.target.value)}
+            />
+            <span className="soft">
+              The page needs a table: facts on the left, values on the right.
+            </span>
+          </label>
+        </>
       ) : (
         <>
           <label className="field">
-            Name
+            What are you working on?
             <input
               type="text"
               autoFocus
@@ -92,14 +122,14 @@ function NewBrief({ projects, projectId, setProjectId, done, cancel }) {
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <p className="field">Facts that must not go wrong</p>
-          <FactRows rows={rows} setRows={setRows} />
+          <p className="field">The facts</p>
+          <FactRows rows={rows} setRows={setRows} examples={EXAMPLES} />
         </>
       )}
       <ProjectSelect projects={projects} value={projectId} onChange={setProjectId} />
       <p className="foot">
         <button className="btn big" disabled={busy || !ready} onClick={create}>
-          {busy ? 'One moment…' : 'Create'}
+          {busy && ready ? 'One moment…' : 'Next: find the tasks'}
         </button>
       </p>
     </Dossier>
@@ -128,7 +158,7 @@ function Home() {
       }),
     [run],
   );
-  // With a single dossier there is nothing to choose: open it.
+  // With a single brief there is nothing to choose: open it.
   useEffect(() => {
     refresh().then((d) => {
       if (d?.only) setScreen({ at: 'brief', id: d.only.brief.id, data: d.only });
@@ -153,6 +183,7 @@ function Home() {
         key={screen.id}
         id={screen.id}
         initial={screen.data}
+        fresh={screen.fresh}
         back={goHome}
         startOwn={() => setScreen({ at: 'new' })}
       />
@@ -163,7 +194,7 @@ function Home() {
         projects={data.projects}
         projectId={projectId}
         setProjectId={setProjectId}
-        done={open}
+        done={(id) => setScreen({ at: 'brief', id, fresh: true })}
         cancel={goHome}
       />
     );
@@ -187,21 +218,20 @@ function Home() {
       <FirstVisit>
         <ErrorBar error={error} clear={clear} />
         <p className="lead">
-          Your tasks still say “Done”. Final Final finds the ones that just became wrong, before
-          they ship.
+          When a price, a date or a name changes, Final Final finds every task that is now wrong.
+          Even the ones Jira calls done.
         </p>
         <div className="row">
           <button className="btn big" disabled={busy} onClick={tryDemo}>
-            {busy ? 'Setting it up…' : 'Show me'}
+            {busy ? 'Setting it up…' : 'Try the demo'}
           </button>
           <button className="link" disabled={busy} onClick={startOwn}>
-            Start my own
+            Use my own tasks
           </button>
         </div>
         <ProjectSelect projects={data.projects} value={projectId} onChange={setProjectId} />
         <p className="soft foot">
-          “Show me” adds four sample tasks to your project, and a Confluence page if you have
-          Confluence.
+          The demo adds four sample tasks to this project, and a sample page if you use Confluence.
         </p>
       </FirstVisit>
     );
@@ -228,10 +258,10 @@ function Home() {
       {data.projects.length > 0 && (
         <div className="row foot">
           <button className="btn" disabled={busy} onClick={startOwn}>
-            + New dossier
+            + New brief
           </button>
           <button className="link" disabled={busy} onClick={tryDemo}>
-            {busy ? 'One moment…' : 'Add the demo'}
+            {busy ? 'One moment…' : 'Add a demo'}
           </button>
         </div>
       )}
@@ -278,7 +308,7 @@ function IssuePanel({ issueId }) {
           <>
             {task.done && (
               <p>
-                <b>Marked done, but the brief changed.</b>
+                <b>Jira says done, but something changed.</b>
               </p>
             )}
             {task.stale.map((s) => (
@@ -287,14 +317,15 @@ function IssuePanel({ issueId }) {
               </p>
             ))}
             <Proof task={task} />
+            <p>Fix this task, then mark it checked.</p>
             <p className="foot">
               <button className="btn" disabled={busy} onClick={confirm}>
-                {busy ? 'One moment…' : 'Looks right'}
+                {busy ? 'One moment…' : 'Mark checked'}
               </button>
             </p>
           </>
         ) : (
-          <p>This task matches the brief.</p>
+          <p>This task matches the facts.</p>
         )}
         <p className="soft foot">
           {state.view.brief.name}:{' '}
@@ -316,16 +347,19 @@ function IssuePanel({ issueId }) {
     <div className="mini">
       <ErrorBar error={error} clear={clear} />
       {usable.length ? (
-        <h2>What does this task use?</h2>
+        <>
+          <h2>What does this task use?</h2>
+          <p>Tap the facts. If one changes, you’ll see it here.</p>
+        </>
       ) : (
         <p>
-          No dossier in this project yet. Open <b>Apps → Final Final</b> to make one.
+          No brief in this project yet. Open <b>Apps → Final Final</b> to make one.
         </p>
       )}
       {usable.map((c) => (
         <div key={c.id}>
           <p className="soft">{c.name}</p>
-          {/* A task follows one dossier, so picking in one clears the others. */}
+          {/* A task follows one brief, so picking in one clears the others. */}
           <Chips
             facts={c.facts}
             picked={picked.brief === c.id ? picked.facts : []}

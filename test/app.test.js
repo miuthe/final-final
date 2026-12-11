@@ -282,3 +282,17 @@ test('a task that already shows an old price starts out wrong', async () => {
     [['price', '$49', '$59']],
   );
 });
+
+test('offers the Confluence pages that hold facts, and no page twice', async () => {
+  const { app, id } = await setup();
+  assert.deepEqual(await app.factPages(), []);
+  await app.deleteBrief({ id });
+  const [page] = await app.factPages();
+  assert.deepEqual(page.facts, ['Price', 'Tagline', 'Offer ends']);
+  assert.equal(typeof (await app.createBrief({ projectId: '1', pageUrl: page.url })), 'string');
+});
+
+test('without Confluence there is simply no page to offer', async () => {
+  const { app } = await setup({ confluenceOn: false });
+  assert.deepEqual(await app.factPages(), []);
+});

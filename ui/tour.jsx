@@ -1,4 +1,4 @@
-// The guided tour of the sample dossier: one sentence, one button, one step at a time.
+// The guided tour of the demo: one sentence, one button, one step at a time.
 import { useEffect, useState } from 'react';
 import { router } from '@forge/bridge';
 
@@ -42,13 +42,13 @@ export function Tour({ brief, tasks, verdict, log, busy, changePrice, openBrief,
       act: changePrice,
     },
     {
-      say: 'These tasks are wrong now, and Jira still calls one of them done. Pretend you fixed them: press “Looks right” on each.',
+      say: 'These tasks are wrong now, and Jira still calls one of them done. Pretend you fixed them: press “Mark checked” on each.',
     },
     {
       say: brief.pageId
         ? 'Now the real way. Open the Confluence page, edit the tagline, publish, and come back here.'
-        : 'Now the real way. Open the Brief tab, edit the tagline, save, and come back here.',
-      button: brief.pageId ? 'Open the page' : 'Open the brief',
+        : 'Now the real way. Open the Facts tab, edit the tagline, save, and come back here.',
+      button: brief.pageId ? 'Open the page' : 'Open the facts',
       act: brief.pageId ? () => router.open(brief.pageUrl) : openBrief,
     },
     {
@@ -60,8 +60,8 @@ export function Tour({ brief, tasks, verdict, log, busy, changePrice, openBrief,
       say: 'Last one. Press Ask Rovo at the top of Jira, pick the Final Final agent, and ask: “Can we ship?”',
     },
     {
-      say: 'That’s everything. Want to try it on your own work?',
-      button: 'Start my own',
+      say: 'That’s everything. Ready to try it on your own tasks?',
+      button: 'Use my own tasks',
       act: leave,
     },
   ];
@@ -70,12 +70,9 @@ export function Tour({ brief, tasks, verdict, log, busy, changePrice, openBrief,
     if (verdict !== 'FINAL') return null;
     return (
       <p className="cue">
-        <span className="tape">
-          <b>The day before launch…</b>{' '}
-          <button disabled={busy} onClick={changePrice}>
-            {busy ? 'one moment…' : 'change the price'}
-          </button>
-        </span>
+        <button className="link" disabled={busy} onClick={changePrice}>
+          {busy ? 'One moment…' : 'Change the demo price again'}
+        </button>
       </p>
     );
   }

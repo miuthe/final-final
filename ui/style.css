@@ -150,3 +150,13 @@ h1 + .lead { margin-top: -8px; }
 .tour .grow { min-width: 220px; }
 .tour .count { font: 400 30px/1 Gothic, sans-serif; color: #4b3a94; }
 .field > .soft { display: block; font-size: 14px; }
+
+/* Simple and in sight: a smaller title keeps the tasks on the first screen */
+h1.tight { font-size: clamp(44px, 8.4vw, 76px); margin: 26px 0 18px; }
+.where { gap: 16px; margin-left: 4px; }
+.where .oval { margin-left: 0; padding: 8px 22px; }
+.open { margin-right: 10px; color: #4b3a94; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pip { display: inline-block; min-width: 22px; margin-left: 8px; padding: 0 6px; border-radius: 99px; background: var(--orange); color: #1d1411; font-size: 14px; text-align: center; }
+input[type=radio] { width: 19px; height: 19px; flex: none; accent-color: var(--ink); }
+.paper { padding-top: 40px; }
+.mini h2 + p { margin-bottom: 14px; }
