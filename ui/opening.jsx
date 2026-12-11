@@ -5,7 +5,11 @@ import { Dossier, Sel } from './parts.jsx';
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const FILES = [
-  ['final', -5], ['final_v2', 4], ['final_v7_FINAL', -3], ['final_FINAL_ok', 6], ['final_use_THIS_one', -2],
+  ['final', -5],
+  ['final_v2', 4],
+  ['final_v7_FINAL', -3],
+  ['final_FINAL_ok', 6],
+  ['final_use_THIS_one', -2],
 ];
 export const OPENING_MS = still() ? 0 : 1500;
 
@@ -15,7 +19,13 @@ export function Opening() {
     <div className="desk" role="status" aria-label="Opening Final Final">
       <div className="pile" aria-hidden="true">
         {FILES.map(([name, turn], i) => (
-          <div key={name} className="file" style={{ '--turn': `${turn}deg`, animationDelay: `${i * 230}ms` }}>{name}</div>
+          <div
+            key={name}
+            className="file"
+            style={{ '--turn': `${turn}deg`, animationDelay: `${i * 230}ms` }}
+          >
+            {name}
+          </div>
         ))}
       </div>
     </div>
@@ -34,14 +44,36 @@ export function FirstVisit({ children }) {
   return (
     <Dossier mood={changed ? 'orange' : 'green'}>
       <div key={String(changed)} className={changed ? 'jolt' : ''}>
-        {changed
-          ? <h1>The plan changed.<br />What’s <Sel orange>wrong</Sel> now?</h1>
-          : <h1>It’s final.<br /><Sel>Final final.</Sel></h1>}
+        {changed ? (
+          <h1>
+            The plan changed.
+            <br />
+            What’s <Sel orange>wrong</Sel> now?
+          </h1>
+        ) : (
+          <h1>
+            It’s final.
+            <br />
+            <Sel>Final final.</Sel>
+          </h1>
+        )}
       </div>
       <div className="tags" aria-hidden="true">
         {USES.map((name, i) => (
-          <span key={name} className={`tag ${changed ? 'bad' : ''}`} style={{ transitionDelay: `${i * 140}ms` }}>
-            {name} {changed ? <><s>$49</s><b>$59</b></> : <b>$49</b>}
+          <span
+            key={name}
+            className={`tag ${changed ? 'bad' : ''}`}
+            style={{ transitionDelay: `${i * 140}ms` }}
+          >
+            {name}{' '}
+            {changed ? (
+              <>
+                <s>$49</s>
+                <b>$59</b>
+              </>
+            ) : (
+              <b>$49</b>
+            )}
           </span>
         ))}
       </div>

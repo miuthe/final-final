@@ -32,7 +32,15 @@ export async function invoke(name, payload) {
 // ?click=Label,Label presses those buttons one after the other.
 const clicks = (new URLSearchParams(location.search).get('click') ?? '').split(',').filter(Boolean);
 const press = setInterval(() => {
-  if (!clicks.length) { clearInterval(press); return; }
-  const button = [...document.querySelectorAll('button')].find((b) => b.textContent.includes(clicks[0]) && !b.disabled);
-  if (button) { clicks.shift(); button.click(); }
+  if (!clicks.length) {
+    clearInterval(press);
+    return;
+  }
+  const button = [...document.querySelectorAll('button')].find(
+    (b) => b.textContent.includes(clicks[0]) && !b.disabled,
+  );
+  if (button) {
+    clicks.shift();
+    button.click();
+  }
 }, 150);

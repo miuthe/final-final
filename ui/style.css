@@ -144,3 +144,9 @@ label.pick { cursor: pointer; }
 h1 + .lead { margin-top: -8px; }
 .cue { margin-bottom: 26px; }
 .cue .tape { margin-top: 0; }
+
+/* The guided tour, on a purple note */
+.tour { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; margin-bottom: 26px; padding: 18px 22px; background: rgba(125, 102, 207, .22); border-left: 6px solid var(--purple); font-size: 17px; letter-spacing: -.01em; }
+.tour .grow { min-width: 220px; }
+.tour .count { font: 400 30px/1 Gothic, sans-serif; color: #4b3a94; }
+.field > .soft { display: block; font-size: 14px; }

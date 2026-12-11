@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { factsFromAdf, outdated, pageIdFromUrl, says, staleFacts, suggestFacts, toFacts, verdict } from '../src/core.js';
+import {
+  factsFromAdf,
+  outdated,
+  pageIdFromUrl,
+  says,
+  staleFacts,
+  suggestFacts,
+  toFacts,
+  verdict,
+} from '../src/core.js';
 import { createService } from '../src/service.js';
 import { createFake } from '../preview/fake.js';
 
@@ -14,19 +23,36 @@ const seen = (t) => Object.fromEntries(t.stale.map((s) => [s.id, s.to]));
 const reds = (v) => v.tasks.filter((t) => t.stale.length).map((t) => t.summary);
 
 test('reads a Confluence table, skips the heading, keeps vertical headers', () => {
-  const p = (type, text) => ({ type, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
+  const p = (type, text) => ({
+    type,
+    content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+  });
   const row = (...content) => ({ type: 'tableRow', content });
-  const doc = { type: 'doc', content: [{ type: 'table', content: [
-    row(p('tableHeader', 'Fact'), p('tableHeader', 'Value')),
-    row(p('tableHeader', 'Price'), p('tableCell', ' $49 ')),
-    row(p('tableCell', ''), p('tableCell', 'ignored')),
-  ] }] };
+  const doc = {
+    type: 'doc',
+    content: [
+      {
+        type: 'table',
+        content: [
+          row(p('tableHeader', 'Fact'), p('tableHeader', 'Value')),
+          row(p('tableHeader', 'Price'), p('tableCell', ' $49 ')),
+          row(p('tableCell', ''), p('tableCell', 'ignored')),
+        ],
+      },
+    ],
+  };
   assert.deepEqual(factsFromAdf(doc), [{ id: 'price', name: 'Price', value: '$49' }]);
   assert.deepEqual(factsFromAdf({}), []);
 });
 
 test('numbers duplicate facts', () => {
-  assert.deepEqual(toFacts([{ name: 'A', value: 1 }, { name: 'a', value: 2 }]).map((f) => f.id), ['a', 'a (2)']);
+  assert.deepEqual(
+    toFacts([
+      { name: 'A', value: 1 },
+      { name: 'a', value: 2 },
+    ]).map((f) => f.id),
+    ['a', 'a (2)'],
+  );
 });
 
 test('reads page links', () => {
@@ -35,7 +61,8 @@ test('reads page links', () => {
   assert.equal(pageIdFromUrl('hello'), null);
 });
 
-test('a removed fact is stale', () => assert.equal(staleFacts({ a: { name: 'A', value: '1' } }, [])[0].to, null));
+test('a removed fact is stale', () =>
+  assert.equal(staleFacts({ a: { name: 'A', value: '1' } }, [])[0].to, null));
 test('nothing linked is never FINAL', () => assert.equal(verdict([]), 'EMPTY'));
 
 for (const confluenceOn of [true, false]) {
@@ -47,7 +74,8 @@ for (const confluenceOn of [true, false]) {
     v = await app.demoChange({ id });
     assert.equal(v.verdict, 'NOT_FINAL');
     assert.deepEqual(reds(v), ['Launch video', 'Billboard poster', 'Social post']);
-    for (const t of v.tasks.filter((x) => x.stale.length)) v = await app.confirm({ id, issueId: t.issueId, seen: seen(t) });
+    for (const t of v.tasks.filter((x) => x.stale.length))
+      v = await app.confirm({ id, issueId: t.issueId, seen: seen(t) });
     assert.equal(v.verdict, 'FINAL');
     assert.equal(v.log.length > 5, true);
   });
@@ -63,14 +91,21 @@ test('cannot sign off a value nobody looked at', async () => {
   const { app, id } = await setup({ confluenceOn: false });
   const v = await app.demoChange({ id });
   const t = v.tasks[0];
-  await app.setFacts({ id, facts: v.brief.facts.map((f) => (f.id === 'price' ? { ...f, value: '$99' } : f)) });
+  await app.setFacts({
+    id,
+    facts: v.brief.facts.map((f) => (f.id === 'price' ? { ...f, value: '$99' } : f)),
+  });
   await assert.rejects(app.confirm({ id, issueId: t.issueId, seen: seen(t) }), /changed again/);
 });
 
 test('editing the linked facts does not hide a pending change', async () => {
   const { app, id } = await setup();
   const v = await app.demoChange({ id });
-  const after = await app.setUses({ id, issueId: v.tasks[0].issueId, factIds: ['price', 'offer ends'] });
+  const after = await app.setUses({
+    id,
+    issueId: v.tasks[0].issueId,
+    factIds: ['price', 'offer ends'],
+  });
   assert.equal(after.tasks[0].stale.length, 1);
 });
 
@@ -106,7 +141,10 @@ test('a late event cannot undo a newer version', async () => {
 test('the Rovo answers', async () => {
   const { app, id } = await setup();
   const { impact } = await app.askImpact({ fact: 'Tagline' });
-  assert.deepEqual(impact[0].tasksToReviewIfItChanges.map((t) => t.summary), ['Launch video', 'Launch email']);
+  assert.deepEqual(
+    impact[0].tasksToReviewIfItChanges.map((t) => t.summary),
+    ['Launch video', 'Launch email'],
+  );
   await app.demoChange({ id });
   const { briefs } = await app.askVerdict({});
   assert.equal(briefs[0].verdict, 'NOT_FINAL');
@@ -122,7 +160,10 @@ test('deleting leaves no data behind', async () => {
 test('undo brings the pending change back, and nothing else', async () => {
   const { app, id } = await setup();
   const t = (await app.demoChange({ id })).tasks[0];
-  assert.equal((await app.confirm({ id, issueId: t.issueId, seen: seen(t) })).tasks[0].stale.length, 0);
+  assert.equal(
+    (await app.confirm({ id, issueId: t.issueId, seen: seen(t) })).tasks[0].stale.length,
+    0,
+  );
   const after = (await app.undo({ id, issueId: t.issueId, previous: t.stale })).tasks[0];
   assert.deepEqual(after.stale, t.stale);
 });
@@ -130,13 +171,24 @@ test('undo brings the pending change back, and nothing else', async () => {
 test('undo can never sign a task off', async () => {
   const { app, id } = await setup();
   const t = (await app.demoChange({ id })).tasks[0];
-  const after = await app.undo({ id, issueId: t.issueId, previous: [{ id: 'price', name: 'Price', from: '$59' }] });
+  const after = await app.undo({
+    id,
+    issueId: t.issueId,
+    previous: [{ id: 'price', name: 'Price', from: '$59' }],
+  });
   assert.equal(after.tasks[0].stale.length, 1);
 });
 
 test('suggests the facts a task mentions', () => {
-  const facts = toFacts([{ name: 'Price', value: '$49' }, { name: 'Tagline', value: 'Run further.' }, { name: 'Offer ends', value: 'January 31' }]);
-  assert.deepEqual(suggestFacts('Poster with the $49 offer, "Run further."', facts), ['price', 'tagline']);
+  const facts = toFacts([
+    { name: 'Price', value: '$49' },
+    { name: 'Tagline', value: 'Run further.' },
+    { name: 'Offer ends', value: 'January 31' },
+  ]);
+  assert.deepEqual(suggestFacts('Poster with the $49 offer, "Run further."', facts), [
+    'price',
+    'tagline',
+  ]);
   assert.deepEqual(suggestFacts('Priceless', facts), []);
 });
 
@@ -149,7 +201,9 @@ test('finds a value only when it is really written', () => {
 
 test('spots old values in a draft', () => {
   const facts = [{ id: 'price', name: 'Price', value: '$59' }];
-  assert.deepEqual(outdated('Now $49', facts, { price: ['$49'] }), [{ fact: 'Price', says: '$49', shouldSay: '$59' }]);
+  assert.deepEqual(outdated('Now $49', facts, { price: ['$49'] }), [
+    { fact: 'Price', says: '$49', shouldSay: '$59' },
+  ]);
   assert.deepEqual(outdated('Now $59', facts, { price: ['$59', '$49'] }), []);
 });
 
@@ -160,7 +214,10 @@ test('a done task can become wrong, and the proof is shown', async () => {
   assert.equal(poster.stale[0].written, true);
   const answer = await app.askText({ text: 'New sneakers, only $49.' });
   assert.equal(answer.result, 'OUTDATED');
-  assert.equal((await app.askText({ text: 'New sneakers, only $59.' })).result, 'NO_OLD_VALUE_FOUND');
+  assert.equal(
+    (await app.askText({ text: 'New sneakers, only $59.' })).result,
+    'NO_OLD_VALUE_FOUND',
+  );
 });
 
 test('comments once per change, and stays quiet when asked', async () => {
@@ -189,7 +246,10 @@ test('finds and links the tasks that mention the facts', async () => {
   assert.equal((await app.view({ id })).verdict, 'EMPTY');
   const found = await app.scan({ id });
   assert.equal(found.length, 4);
-  const v = await app.linkMany({ id, links: found.map((f) => ({ issueId: f.issueId, factIds: f.suggested })) });
+  const v = await app.linkMany({
+    id,
+    links: found.map((f) => ({ issueId: f.issueId, factIds: f.suggested })),
+  });
   assert.equal(v.tasks.length, 4);
   assert.equal(v.verdict, 'FINAL');
   assert.deepEqual(await app.scan({ id }), []);
@@ -199,6 +259,26 @@ test('stores no name, and still shows who did what', async () => {
   const { app, fake, id } = await setup();
   await app.demoChange({ id });
   const v = await app.view({ id });
-  assert.equal(v.log.every((l) => l.who === 'Alex Kim'), true);
+  assert.equal(
+    v.log.every((l) => l.who === 'Alex Kim'),
+    true,
+  );
   assert.equal(JSON.stringify([...fake.data]).includes('Alex'), false);
+});
+
+test('a task that already shows an old price starts out wrong', async () => {
+  const { app, id } = await setup({ confluenceOn: false });
+  const poster = (await app.demoChange({ id })).tasks.find((t) => t.summary === 'Billboard poster');
+  await app.removeTask({ id, issueId: poster.issueId });
+  const [found] = await app.scan({ id });
+  assert.equal(found.suggested.includes('price'), true);
+  const v = await app.linkMany({
+    id,
+    links: [{ issueId: found.issueId, factIds: found.suggested }],
+  });
+  const again = v.tasks.find((t) => t.issueId === poster.issueId);
+  assert.deepEqual(
+    again.stale.map((s) => [s.id, s.from, s.to]),
+    [['price', '$49', '$59']],
+  );
 });

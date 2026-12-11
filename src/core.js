@@ -1,6 +1,9 @@
 // Pure logic: no Forge, no network. Everything here is unit-tested.
 
-const clean = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
+const clean = (text) =>
+  String(text ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** A fact keeps its identity through its name: "Price" and " price " are the same fact. */
 export const factId = (name) => clean(name).toLowerCase();
@@ -9,17 +12,30 @@ export const factId = (name) => clean(name).toLowerCase();
 export function adfText(node) {
   if (!node) return '';
   switch (node.type) {
-    case 'text': return node.text ?? '';
-    case 'hardBreak': return ' ';
-    case 'status': case 'mention': return node.attrs?.text ?? '';
-    case 'emoji': return node.attrs?.text ?? node.attrs?.shortName ?? '';
-    case 'inlineCard': return node.attrs?.url ?? '';
+    case 'text':
+      return node.text ?? '';
+    case 'hardBreak':
+      return ' ';
+    case 'status':
+    case 'mention':
+      return node.attrs?.text ?? '';
+    case 'emoji':
+      return node.attrs?.text ?? node.attrs?.shortName ?? '';
+    case 'inlineCard':
+      return node.attrs?.url ?? '';
     case 'date': {
       const day = new Date(Number(node.attrs?.timestamp));
       return Number.isNaN(day.getTime()) ? '' : day.toISOString().slice(0, 10);
     }
     default: {
-      const isBlockList = ['doc', 'tableCell', 'tableHeader', 'bulletList', 'orderedList', 'listItem'].includes(node.type);
+      const isBlockList = [
+        'doc',
+        'tableCell',
+        'tableHeader',
+        'bulletList',
+        'orderedList',
+        'listItem',
+      ].includes(node.type);
       return (node.content ?? []).map(adfText).join(isBlockList ? ' ' : '');
     }
   }
@@ -47,7 +63,8 @@ export function factsFromAdf(doc) {
     if (node?.type === 'tableRow') {
       const cells = node.content ?? [];
       const isHeading = cells.every((cell) => cell.type === 'tableHeader');
-      if (!isHeading && cells.length >= 2) rows.push({ name: adfText(cells[0]), value: adfText(cells[1]) });
+      if (!isHeading && cells.length >= 2)
+        rows.push({ name: adfText(cells[0]), value: adfText(cells[1]) });
       return;
     }
     (node?.content ?? []).forEach(visit);
@@ -61,7 +78,14 @@ export function staleFacts(uses, facts) {
   return Object.entries(uses ?? {}).flatMap(([id, signed]) => {
     const fact = facts.find((f) => f.id === id);
     if (fact && fact.value === signed.value) return [];
-    return [{ id, name: fact?.name ?? signed.name ?? id, from: signed.value, to: fact ? fact.value : null }];
+    return [
+      {
+        id,
+        name: fact?.name ?? signed.name ?? id,
+        from: signed.value,
+        to: fact ? fact.value : null,
+      },
+    ];
   });
 }
 
@@ -78,20 +102,32 @@ export function diffFacts(before, after) {
   for (const fact of after) {
     const old = before.find((f) => f.id === fact.id);
     if (!old) changes.push({ name: fact.name, from: null, to: fact.value });
-    else if (old.value !== fact.value) changes.push({ name: fact.name, from: old.value, to: fact.value });
+    else if (old.value !== fact.value)
+      changes.push({ name: fact.name, from: old.value, to: fact.value });
   }
   for (const old of before) {
-    if (!after.some((f) => f.id === old.id)) changes.push({ name: old.name, from: old.value, to: null });
+    if (!after.some((f) => f.id === old.id))
+      changes.push({ name: old.name, from: old.value, to: null });
   }
   return changes;
 }
 
 export function pageIdFromUrl(url) {
-  return String(url ?? '').match(/\/pages\/(?:edit-v2\/)?(\d+)/)?.[1] ?? String(url ?? '').match(/[?&]pageId=(\d+)/)?.[1] ?? null;
+  return (
+    String(url ?? '').match(/\/pages\/(?:edit-v2\/)?(\d+)/)?.[1] ??
+    String(url ?? '').match(/[?&]pageId=(\d+)/)?.[1] ??
+    null
+  );
 }
 
 // Drops quotes, brackets and end punctuation, but keeps "$49.99" and "10:30" whole.
-const searchable = (text) => clean(clean(text).toLowerCase().replace(/[()"“”]/g, ' ').replace(/[.,;:!?]+(?=\s|$)/g, ' '));
+const searchable = (text) =>
+  clean(
+    clean(text)
+      .toLowerCase()
+      .replace(/[()"“”]/g, ' ')
+      .replace(/[.,;:!?]+(?=\s|$)/g, ' '),
+  );
 
 /** Is this value written, as a whole word, in this text? */
 export function says(text, value) {
@@ -106,7 +142,9 @@ export function suggestFacts(text, facts) {
 
 /** Old values of a fact that this text still uses. `past` maps a fact id to the values it used to have. */
 export function outdated(text, facts, past = {}) {
-  return facts.flatMap((f) => (past[f.id] ?? [])
-    .filter((old) => factId(old) !== factId(f.value) && says(text, old))
-    .map((old) => ({ fact: f.name, says: old, shouldSay: f.value })));
+  return facts.flatMap((f) =>
+    (past[f.id] ?? [])
+      .filter((old) => factId(old) !== factId(f.value) && says(text, old))
+      .map((old) => ({ fact: f.name, says: old, shouldSay: f.value })),
+  );
 }

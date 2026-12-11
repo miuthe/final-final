@@ -4,6 +4,10 @@
 
 Final Final is a Forge app for Jira and Confluence. It knows which tasks rely on which facts (a price, a date, a slogan). When a fact changes, it reopens the question on exactly those tasks, including the ones already marked Done, and gives one verdict: **Not final**, or **Final final**.
 
+![The app says Not final: three tasks to check, one of them already done in Jira](docs/not-final.png)
+
+*The real interface, with sample data.*
+
 ## Try it in one minute
 
 1. Install the app on a Jira site. Connecting Confluence is optional.
@@ -13,6 +17,8 @@ Final Final is a Forge app for Jira and Confluence. It knows which tasks rely on
 5. Press **Looks right** on each one. Final final.
 
 Use a Jira project whose new tasks need no extra required fields.
+
+Want every feature and edge case? Follow the [ten-minute tutorial](TUTORIAL.md).
 
 ## Use your own
 
@@ -58,7 +64,7 @@ AI tools write fast, and sometimes with last week's price. Final Final exposes t
 
 ```
 npm install
-npm test           # 25 tests, against a fake Jira and Confluence
+npm test           # 26 tests, against a fake Jira and Confluence
 npm run preview    # open preview/out/index.html to see the interface without Jira
 npm run build      # then: forge deploy
 ```

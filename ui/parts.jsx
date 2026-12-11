@@ -39,18 +39,33 @@ export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export function ErrorBar({ error, clear }) {
   if (!error) return null;
-  return <div className="error" role="alert"><span>{error}</span><button className="link" onClick={clear}>OK</button></div>;
+  return (
+    <div className="error" role="alert">
+      <span>{error}</span>
+      <button className="link" onClick={clear}>
+        OK
+      </button>
+    </div>
+  );
 }
 
 /** Text held in a selection box, like an object picked in a design tool. */
-export const Sel = ({ children, orange }) => <span className={`sel ${orange ? 'o' : ''}`}>{children}</span>;
+export const Sel = ({ children, orange }) => (
+  <span className={`sel ${orange ? 'o' : ''}`}>{children}</span>
+);
 
 function Clip() {
   const wire = 'M14 34v58a12 12 0 0 0 25 0V20a15 15 0 0 0-30 0v66';
   return (
     <svg className="clip" viewBox="0 0 52 120" fill="none" aria-hidden="true">
       <path d={wire} stroke="#55565a" strokeWidth="4.5" strokeLinecap="round" />
-      <path d={wire} transform="translate(-1)" stroke="#b9bbc0" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d={wire}
+        transform="translate(-1)"
+        stroke="#b9bbc0"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -60,10 +75,18 @@ function Binder() {
     <svg className="binder" viewBox="0 0 112 90" aria-hidden="true">
       <defs>
         <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#e8e8ea" /><stop offset=".3" stopColor="#77787c" /><stop offset=".55" stopColor="#c9cacd" /><stop offset="1" stopColor="#4a4b4f" />
+          <stop stopColor="#e8e8ea" />
+          <stop offset=".3" stopColor="#77787c" />
+          <stop offset=".55" stopColor="#c9cacd" />
+          <stop offset="1" stopColor="#4a4b4f" />
         </linearGradient>
       </defs>
-      <path d="M30 30C60 26 78 20 92 20a15 15 0 0 1 0 50c-14 0-32-6-62-10" fill="none" stroke="#85868a" strokeWidth="5" />
+      <path
+        d="M30 30C60 26 78 20 92 20a15 15 0 0 1 0 50c-14 0-32-6-62-10"
+        fill="none"
+        stroke="#85868a"
+        strokeWidth="5"
+      />
       <path d="M30 29C60 25 78 19 92 19" fill="none" stroke="#e7e7e9" strokeWidth="1.6" />
       <path d="M4 2h48l5 8v70l-5 8H4z" fill="url(#metal)" />
       <path d="M4 2h48l5 8H4zM4 80h53l-5 8H4z" fill="#2c2d30" opacity=".55" />
@@ -82,14 +105,24 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
 let landed = false; // the dossier drops onto the desk only once per visit
 export function Dossier({ mood, tabs, party, children }) {
   const [drop] = useState(!landed);
-  useEffect(() => { landed = true; }, []);
+  useEffect(() => {
+    landed = true;
+  }, []);
   return (
     <div className={`desk ${mood}`}>
-      {party && <div className="confetti" aria-hidden="true">{CONFETTI.map((style, i) => <i key={i} style={style} />)}</div>}
+      {party && (
+        <div className="confetti" aria-hidden="true">
+          {CONFETTI.map((style, i) => (
+            <i key={i} style={style} />
+          ))}
+        </div>
+      )}
       <div className={`stack ${drop ? 'drop' : ''}`}>
         {tabs}
-        <div className="sheet" /><div className="sheet b" />
-        <Clip /><Binder />
+        <div className="sheet" />
+        <div className="sheet b" />
+        <Clip />
+        <Binder />
         <main className="paper">{children}</main>
       </div>
     </div>
@@ -102,7 +135,12 @@ export function Chips({ facts, picked, onChange }) {
       {facts.map((f) => {
         const on = picked.includes(f.id);
         const toggle = () => onChange(on ? picked.filter((p) => p !== f.id) : [...picked, f.id]);
-        return <button key={f.id} className="chip" aria-pressed={on} onClick={toggle}>{f.name}<small>{f.value}</small></button>;
+        return (
+          <button key={f.id} className="chip" aria-pressed={on} onClick={toggle}>
+            {f.name}
+            <small>{f.value}</small>
+          </button>
+        );
       })}
     </div>
   );
@@ -114,12 +152,32 @@ export function FactRows({ rows, setRows }) {
     <>
       {rows.map((r, i) => (
         <div className="line inputs" key={i}>
-          <input type="text" aria-label="Fact" placeholder="Price" value={r.name} onChange={(e) => edit(i, { name: e.target.value })} />
-          <input type="text" aria-label="Value" placeholder="$49" value={r.value} onChange={(e) => edit(i, { value: e.target.value })} />
-          <button className="link" aria-label="Remove this fact" onClick={() => setRows(rows.filter((_, n) => n !== i))}>✕</button>
+          <input
+            type="text"
+            aria-label="Fact"
+            placeholder="Price"
+            value={r.name}
+            onChange={(e) => edit(i, { name: e.target.value })}
+          />
+          <input
+            type="text"
+            aria-label="Value"
+            placeholder="$49"
+            value={r.value}
+            onChange={(e) => edit(i, { value: e.target.value })}
+          />
+          <button
+            className="link"
+            aria-label="Remove this fact"
+            onClick={() => setRows(rows.filter((_, n) => n !== i))}
+          >
+            ✕
+          </button>
         </div>
       ))}
-      <button className="link" onClick={() => setRows([...rows, { name: '', value: '' }])}>+ Add a fact</button>
+      <button className="link" onClick={() => setRows([...rows, { name: '', value: '' }])}>
+        + Add a fact
+      </button>
     </>
   );
 }
@@ -142,5 +200,7 @@ export const seenBy = (task) => Object.fromEntries(task.stale.map((s) => [s.id, 
 /** When the task's own text still shows the old value, say so. */
 export function Proof({ task }) {
   const old = task.stale.filter((s) => s.written).map((s) => s.from);
-  return old.length ? <span className="proof">Its description still says {old.join(' and ')}</span> : null;
+  return old.length ? (
+    <span className="proof">Its description still says {old.join(' and ')}</span>
+  ) : null;
 }

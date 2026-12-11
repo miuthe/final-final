@@ -18,4 +18,12 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' },
   alias: preview ? { '@forge/bridge': './preview/bridge.js' } : {},
 });
-for (const f of ['index.html', 'style.css', 'paper.svg', 'icon.svg', 'fonts/gothic.ttf', 'fonts/tight.ttf']) cpSync(`ui/${f}`, `${out}/${f}`, { recursive: true });
+for (const f of [
+  'index.html',
+  'style.css',
+  'paper.svg',
+  'icon.svg',
+  'fonts/gothic.ttf',
+  'fonts/tight.ttf',
+])
+  cpSync(`ui/${f}`, `${out}/${f}`, { recursive: true });
