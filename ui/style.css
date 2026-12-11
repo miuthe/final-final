@@ -160,3 +160,6 @@ h1.tight { font-size: clamp(44px, 8.4vw, 76px); margin: 26px 0 18px; }
 input[type=radio] { width: 19px; height: 19px; flex: none; accent-color: var(--ink); }
 .paper { padding-top: 40px; }
 .mini h2 + p { margin-bottom: 14px; }
+
+/* Every row keeps the same height, so the next button never slides under the mouse */
+.task:not(.pick) { box-sizing: border-box; min-height: 97px; }

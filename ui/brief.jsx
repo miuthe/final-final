@@ -81,7 +81,6 @@ function CheckTab({
   leave,
 }) {
   const late = tasks.filter((t) => t.stale.length);
-  const tooSoon = late.filter((t) => t.done).length;
   const changed = [...new Set(late.flatMap((t) => t.stale.map((s) => s.name)))];
   // Tasks just checked keep their place, so nothing jumps under the mouse.
   const first = tasks.filter((t) => t.stale.length || checked[t.issueId]);
@@ -98,8 +97,6 @@ function CheckTab({
               <b>{changed.join(' and ')} changed.</b> Fix{' '}
               {late.length === 1 ? 'this task, then mark it' : 'these tasks, then mark them'}{' '}
               checked.
-              {tooSoon > 0 &&
-                ` Careful: Jira says ${tooSoon === 1 ? 'one is' : `${tooSoon} are`} already done.`}
             </p>
           </>
         )}

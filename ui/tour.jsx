@@ -92,7 +92,7 @@ export function Tour({ brief, tasks, verdict, log, busy, changePrice, openBrief,
         </button>
       )}
       <button className="link" onClick={next}>
-        {step === steps.length - 1 ? 'Close' : 'Skip'}
+        {step === steps.length - 1 ? 'Close' : step === 3 || step === 4 ? 'Next' : 'Skip'}
       </button>
     </aside>
   );
