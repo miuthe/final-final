@@ -4,6 +4,8 @@
 
 Final Final is a Forge app for Jira and Confluence. It knows which tasks rely on which facts (a price, a date, a slogan). When a fact changes, it reopens the question on exactly those tasks, including the ones already marked Done, and gives one verdict: **Not final**, or **Final final**.
 
+**[Watch the 90-second demo on YouTube](https://youtu.be/4AHgDLm5D5M)**
+
 ![The app says Not final: three tasks to check, one of them already done in Jira](docs/not-final.png)
 
 *The real interface, with sample data.*
@@ -23,7 +25,7 @@ Want every feature and edge case? Follow the [ten-minute tutorial](TUTORIAL.md).
 ## Use your own
 
 1. Put your facts in a Confluence table with two columns, the fact and its value. Or type them in the app.
-2. Press **Find them for me**. The app proposes the recent tasks that mention those facts, and you confirm.
+2. Press **Next: find the tasks**. The app proposes the recent tasks that mention those facts, and you confirm.
 3. Change the table whenever you like. Every task that relies on the change gets a comment and shows up under **Not final**.
 
 ## What it does not do
